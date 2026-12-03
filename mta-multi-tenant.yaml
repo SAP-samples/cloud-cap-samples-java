@@ -13,6 +13,7 @@ modules:
     parameters:
       memory: 1024M
       disk-quota: 512M
+      stack: cflinuxfs5
       buildpack: sap_java_buildpack_jakarta
       health-check-type: http
       health-check-http-endpoint: /actuator/health/liveness
@@ -51,6 +52,7 @@ modules:
     parameters:
       memory: 256M
       disk-quota: 1024M
+      stack: cflinuxfs5
     build-parameters:
       builder: custom
       build-result: gen
@@ -74,6 +76,7 @@ modules:
     parameters:
       memory: 256M
       disk-quota: 512M
+      stack: cflinuxfs5
       keep-existing-routes: true
     properties:
       TENANT_HOST_PATTERN: ^(.*)-${default-uri} # testing only, use custom domain with wildcard for production
