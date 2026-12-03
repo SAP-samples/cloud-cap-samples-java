@@ -13,6 +13,7 @@ modules:
     parameters:
       memory: 1024M
       disk-quota: 512M
+      stack: cflinuxfs5
       buildpack: sap_java_buildpack_jakarta
     properties:
         SPRING_PROFILES_ACTIVE: cloud,sandbox
@@ -37,6 +38,7 @@ modules:
     type: hdb
     path: db
     parameters:
+      stack: cflinuxfs5
       buildpack: nodejs_buildpack
     build-parameters:
       builder: custom
@@ -54,6 +56,7 @@ modules:
     parameters:
       memory: 256M
       disk-quota: 512M
+      stack: cflinuxfs5
     requires:
     - name: srv-api
       group: destinations
