@@ -119,7 +119,7 @@ updates:
         patterns: 
         - "*"
   - package-ecosystem: "npm"
-    target-branch: "messaging"
+    target-branch: "postgresql"
     directories: 
     - "/"
     - "/db"
