@@ -36,6 +36,76 @@ updates:
     schedule:
       interval: "weekly"
 
+  # branch messaging
+  - package-ecosystem: "maven"
+    target-branch: "messaging"
+    directories:
+    - "/"
+    - "/srv"
+    schedule:
+      interval: "weekly"
+    groups:
+      all-maven-dependencies:
+        patterns: 
+        - "*"
+  - package-ecosystem: "npm"
+    target-branch: "messaging"
+    directories:
+    - "/"
+    - "/mtx/sidecar"
+    - "/db"
+    - "/app"
+    schedule:
+      interval: "weekly"
+    groups:
+      all-npm-dependencies:
+        patterns: 
+        - "*"
+    ignore:
+      - dependency-name: "express"
+        # For Express, ignore all updates for version 5 becaue @sap/cds requires express version 4
+        versions: ["5.x"]
+  - package-ecosystem: github-actions
+    target-branch: "messaging"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
+  # branch identity-ams
+  - package-ecosystem: "maven"
+    target-branch: "identity-ams"
+    directories:
+    - "/"
+    - "/srv"
+    schedule:
+      interval: "weekly"
+    groups:
+      all-maven-dependencies:
+        patterns: 
+        - "*"
+  - package-ecosystem: "npm"
+    target-branch: "identity-ams"
+    directories:
+    - "/"
+    - "/mtx/sidecar"
+    - "/db"
+    - "/app"
+    schedule:
+      interval: "weekly"
+    groups:
+      all-npm-dependencies:
+        patterns: 
+        - "*"
+    ignore:
+      - dependency-name: "express"
+        # For Express, ignore all updates for version 5 becaue @sap/cds requires express version 4
+        versions: ["5.x"]
+  - package-ecosystem: github-actions
+    target-branch: "identity-ams"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+
   # branch postgresql
   - package-ecosystem: "maven"
     target-branch: "postgresql"
@@ -49,7 +119,7 @@ updates:
         patterns: 
         - "*"
   - package-ecosystem: "npm"
-    target-branch: "postgresql"
+    target-branch: "messaging"
     directories: 
     - "/"
     - "/db"
@@ -64,3 +134,8 @@ updates:
       - dependency-name: "express"
         # For Express, ignore all updates for version 5 becaue @sap/cds requires express version 4
         versions: ["5.x"]
+  - package-ecosystem: github-actions
+    target-branch: "postgresql"
+    directory: "/"
+    schedule:
+      interval: "weekly"
