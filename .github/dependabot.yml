@@ -35,3 +35,32 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+
+  # branch postgresql
+  - package-ecosystem: "maven"
+    target-branch: "postgresql"
+    directories: 
+    - "/"
+    - "/srv"
+    schedule:
+      interval: "weekly"
+    groups:
+      all-maven-dependencies:
+        patterns: 
+        - "*"
+  - package-ecosystem: "npm"
+    target-branch: "postgresql"
+    directories: 
+    - "/"
+    - "/db"
+    - "/app"
+    schedule:
+      interval: "weekly"
+    groups:
+      all-npm-dependencies:
+        patterns: 
+        - "*"
+    ignore:
+      - dependency-name: "express"
+        # For Express, ignore all updates for version 5 becaue @sap/cds requires express version 4
+        versions: ["5.x"]
