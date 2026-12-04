@@ -106,9 +106,9 @@ updates:
     schedule:
       interval: "weekly"
 
-  # branch postgresql
+  # branch postgres
   - package-ecosystem: "maven"
-    target-branch: "postgresql"
+    target-branch: "postgres"
     directories: 
     - "/"
     - "/srv"
@@ -119,7 +119,7 @@ updates:
         patterns: 
         - "*"
   - package-ecosystem: "npm"
-    target-branch: "postgresql"
+    target-branch: "postgres"
     directories: 
     - "/"
     - "/db"
@@ -135,7 +135,7 @@ updates:
         # For Express, ignore all updates for version 5 becaue @sap/cds requires express version 4
         versions: ["5.x"]
   - package-ecosystem: github-actions
-    target-branch: "postgresql"
+    target-branch: "postgres"
     directory: "/"
     schedule:
       interval: "weekly"
