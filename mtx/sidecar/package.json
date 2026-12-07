@@ -3,7 +3,7 @@
     "@cap-js/hana": "^3",
     "@sap/cds": "^10",
     "@sap/cds-mtxs": "^4",
-    "@sap/xssec": "^4",
+    "@sap/xssec": "^4.16.0",
     "express": "^4"
   },
   "devDependencies": {
@@ -13,9 +13,14 @@
     "node": "^22"
   },
   "cds": {
-    "profiles": ["mtx-sidecar", "java"],
+    "profiles": [
+      "mtx-sidecar",
+      "java"
+    ],
     "[development]": {
-      "requires": { "auth": "dummy" }
+      "requires": {
+        "auth": "dummy"
+      }
     },
     "requires": {
       "auth": "ias"
