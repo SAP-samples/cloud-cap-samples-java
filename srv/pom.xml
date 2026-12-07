@@ -121,8 +121,8 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework.security</groupId>
-			<artifactId>spring-security-test</artifactId>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 
@@ -149,17 +149,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
 			<optional>true</optional>
-		</dependency>
-
-		<!-- ADD THE AUTHORIZATION MANAGEMENT SERVICE (AMS) -->
-		<dependency>
-			<groupId>com.sap.cloud.security.ams.client</groupId>
-			<artifactId>jakarta-ams</artifactId>
-		</dependency>
-		<!-- INTEGRATE CAP WITH AMS -->
-		<dependency>
-			<groupId>com.sap.cloud.security.ams.client</groupId>
-			<artifactId>cap-support</artifactId>
 		</dependency>
 	</dependencies>
 
@@ -264,4 +253,21 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- AMS requires an authorization bundle and is only used by the IAS/AMS deployment. -->
+		<profile>
+			<id>ams</id>
+			<dependencies>
+				<dependency>
+					<groupId>com.sap.cloud.security.ams.client</groupId>
+					<artifactId>jakarta-ams</artifactId>
+				</dependency>
+				<dependency>
+					<groupId>com.sap.cloud.security.ams.client</groupId>
+					<artifactId>cap-support</artifactId>
+				</dependency>
+			</dependencies>
+		</profile>
+	</profiles>
 </project>
