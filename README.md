@@ -196,6 +196,10 @@ The application comes with two predefined profiles that determine how to run the
 - When deploying the application to Cloud Foundry, the CF Java Buildpack automatically configures the `cloud` Spring profile.
   This profile doesn’t specify any datasource location. In that case CAP Java can automatically detect SAP HANA service bindings available in the environment.
 
+AMS integration is enabled separately with the Maven profile `ams` (`-Pams`) and requires an authorization bundle.
+The [IAS/AMS deployment descriptor](mta-multi-tenant-ias-ams.yaml) activates it automatically.
+Local development and tests use CAP authorization with mock users and do not require AMS.
+
 ## API_BUSINESS_PARTNER Remote Service and Spring Profiles
 
 The behavior of the API_BUSINESS_PARTNER remote service is controlled using profiles (see `srv/src/main/resources/application.yaml`):
