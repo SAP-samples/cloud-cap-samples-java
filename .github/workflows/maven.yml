@@ -8,10 +8,14 @@ on:
     branches:
       - main
       - postgres
+      - identity-ams
+      - messaging
   pull_request:
     branches:
       - main
       - postgres
+      - identity-ams
+      - messaging
 
 jobs:
   build:
