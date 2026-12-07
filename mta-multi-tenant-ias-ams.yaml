@@ -29,7 +29,7 @@ modules:
     build-parameters:
       builder: custom
       commands:
-        - mvn clean package -Pams -DskipTests=true
+        - mvn clean package -Pams -DskipTests=true -ntp -B
       build-result: target/*-exec.jar
     requires:
       - name: bookshop-mt-ias-service-manager
