@@ -1,21 +1,16 @@
 package my.bookshop;
 
 import static cds.gen.catalogservice.CatalogService_.REVIEWS;
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.not;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import com.sap.cds.ql.Delete;
 import com.sap.cds.services.persistence.PersistenceService;
@@ -23,7 +18,7 @@ import com.sap.cds.services.persistence.PersistenceService;
 import cds.gen.catalogservice.Reviews;
 
 @SpringBootTest
-@AutoConfigureMockMvc
+@AutoConfigureRestTestClient
 public class CatalogServiceITest {
 
 	private static final String booksURI = "/api/browse/Books";
@@ -33,7 +28,7 @@ public class CatalogServiceITest {
 	private static final String ADMIN_USER_STRING = "admin";
 
 	@Autowired
-	private MockMvc mockMvc;
+	private RestTestClient client;
 
 	@Autowired
 	private PersistenceService db;
@@ -44,42 +39,51 @@ public class CatalogServiceITest {
 	}
 
 	@Test
-	public void testDiscountApplied() throws Exception {
-		mockMvc.perform(get(booksURI + "?$filter=stock gt 200&top=1"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.value[0].title").value(containsString("11% discount")));
+	public void testDiscountApplied() {
+		client.get().uri(booksURI + "?$filter=stock gt 200&top=1")
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$.value[0].title").value(String.class, title -> assertThat(title).contains("11% discount"));
 	}
 
 	@Test
-	public void testDiscountNotApplied() throws Exception {
-		mockMvc.perform(get(booksURI + "?$filter=stock lt 100&top=1"))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.value[0].title").value(not(containsString("11% discount"))));
+	public void testDiscountNotApplied() {
+		client.get().uri(booksURI + "?$filter=stock lt 100&top=1")
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$.value[0].title").value(String.class, title -> assertThat(title).doesNotContain("11% discount"));
 	}
 
 	@Test
-	public void testCreateReviewNotAuthenticated() throws Exception {
+	public void testCreateReviewNotAuthenticated() {
 		String payload = createTestReview().toJson();
-		mockMvc.perform(post(addReviewURI).contentType(MediaType.APPLICATION_JSON).content(payload))
-			.andExpect(status().isUnauthorized());
+		client.post().uri(addReviewURI).contentType(MediaType.APPLICATION_JSON).body(payload)
+			.exchange()
+			.expectStatus().isUnauthorized();
 	}
 
 	@Test
 	@WithMockUser(USER_USER_STRING)
-	public void testCreateReviewByUser() throws Exception {
+	public void testCreateReviewByUser() {
 		String payload = createTestReview().toJson();
-		mockMvc.perform(post(addReviewURI).contentType(MediaType.APPLICATION_JSON).content(payload))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.createdBy").value(USER_USER_STRING));
+		client.post().uri(addReviewURI).contentType(MediaType.APPLICATION_JSON).body(payload)
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$.createdBy").isEqualTo(USER_USER_STRING);
 	}
 
 	@Test
 	@WithMockUser(ADMIN_USER_STRING)
-	public void testCreateReviewByAdmin() throws Exception {
+	public void testCreateReviewByAdmin() {
 		String payload = createTestReview().toJson();
-		mockMvc.perform(post(addReviewURI).contentType(MediaType.APPLICATION_JSON).content(payload))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.createdBy").value(ADMIN_USER_STRING));
+		client.post().uri(addReviewURI).contentType(MediaType.APPLICATION_JSON).body(payload)
+			.exchange()
+			.expectStatus().isOk()
+			.expectBody()
+			.jsonPath("$.createdBy").isEqualTo(ADMIN_USER_STRING);
 	}
 
 	private Reviews createTestReview() {
