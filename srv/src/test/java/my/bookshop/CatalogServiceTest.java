@@ -13,9 +13,12 @@ import com.sap.cds.ql.CQL;
 import com.sap.cds.ql.Delete;
 import com.sap.cds.services.ServiceException;
 import com.sap.cds.services.persistence.PersistenceService;
+import com.sap.cds.services.utils.CdsErrorStatuses;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -130,6 +133,40 @@ class CatalogServiceTest {
 
     assertDoesNotThrow(
         () -> catalogService.addReview(anotherRef, 4, "very good", "entertaining..."));
+  }
+
+  @Test
+  @WithMockUser(username = "user")
+  void submitOrder_checksQuantity_positive() {
+    assertDoesNotThrow(() -> {
+      catalogService.submitOrder("4a519e61-3c3a-4bd9-ab12-d7e0c5329933", 1);
+    });
+  }
+
+  @ParameterizedTest
+  @WithMockUser(username = "user")
+  @ValueSource(ints = {0, -999})
+  void submitOrder_checksQuantity_negative(int quantity) {
+    assertEquals(
+        CdsErrorStatuses.VALUE_OUT_OF_RANGE.getCodeString(),
+        assertThrows(
+                ServiceException.class,
+                () -> {
+                  catalogService.submitOrder("4a519e61-3c3a-4bd9-ab12-d7e0c5329933", quantity);
+                })
+            .getErrorStatus()
+            .getCodeString());
+  }
+
+  @Test
+  @WithMockUser(username = "user")
+  void submitOrderWithoutQuantity() {
+    ServiceException exception =
+        assertThrows(
+            ServiceException.class,
+            () -> catalogService.submitOrder("4a519e61-3c3a-4bd9-ab12-d7e0c5329933", null));
+    assertEquals(
+        CdsErrorStatuses.MISSING_VALUE.getCodeString(), exception.getErrorStatus().getCodeString());
   }
 
   private Reviews createReview(String bookId, Integer rating, String title, String text) {

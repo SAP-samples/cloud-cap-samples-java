@@ -5,17 +5,17 @@ import static cds.gen.adminservice.AdminService_.ORDERS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import cds.gen.adminservice.AdminService;
-import cds.gen.adminservice.Authors;
-import cds.gen.adminservice.OrderItems;
-import cds.gen.adminservice.Orders;
+import cds.gen.adminservice.*;
 import com.sap.cds.Result;
+import com.sap.cds.ql.CQL;
 import com.sap.cds.ql.Insert;
 import com.sap.cds.services.ServiceException;
 import com.sap.cds.services.utils.CdsErrorStatuses;
 import java.math.BigDecimal;
 import java.util.Collections;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -24,6 +24,58 @@ import org.springframework.security.test.context.support.WithMockUser;
 class AdminServiceTest {
 
   @Autowired private AdminService.Draft adminService;
+
+  @Test
+  @WithMockUser(username = "admin")
+  void addToOrderWithoutQuantity() {
+    ServiceException exception =
+        assertThrows(
+            ServiceException.class,
+            () ->
+                adminService.addToOrder(
+                    CQL.entity(Books_.class)
+                        .filter(b -> b.ID().eq("4a519e61-3c3a-4bd9-ab12-d7e0c5329933")),
+                    "00000000-0000-0000-0000-000000000000",
+                    null));
+    assertEquals(
+        CdsErrorStatuses.MISSING_VALUE.getCodeString(), exception.getErrorStatus().getCodeString());
+  }
+
+  @Test
+  @WithMockUser(username = "admin")
+  void addToOrderWithoutOrderId() {
+    ServiceException exception =
+        assertThrows(
+            ServiceException.class,
+            () ->
+                adminService.addToOrder(
+                    CQL.entity(Books_.class)
+                        .filter(b -> b.ID().eq("4a519e61-3c3a-4bd9-ab12-d7e0c5329933")),
+                    null,
+                    1));
+    assertEquals(
+        CdsErrorStatuses.MISSING_VALUE.getCodeString(), exception.getErrorStatus().getCodeString());
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {0, -999})
+  @WithMockUser(username = "admin")
+  void addToOrderWithInvalidQuantity(int quantity) {
+    assertEquals(
+        CdsErrorStatuses.VALUE_OUT_OF_RANGE.getCodeString(),
+        assertThrows(
+                ServiceException.class,
+                () ->
+                    adminService.addToOrder(
+                        CQL.entity(Books_.class)
+                            .filter(b -> b.ID().eq("4a519e61-3c3a-4bd9-ab12-d7e0c5329933")),
+                        // A missing order ensures argument validation runs before the action
+                        // handler's lookup.
+                        "00000000-0000-0000-0000-000000000000",
+                        quantity))
+            .getErrorStatus()
+            .getCodeString());
+  }
 
   @Test
   @WithMockUser(username = "user")
