@@ -19,7 +19,8 @@ service CatalogService @(requires: 'any') {
     @readonly
     entity GenreHierarchy as projection on my.Genres;
 
-    action submitOrder(book : Books : ID, quantity : Integer) returns {
+    @(requires: 'authenticated-user')
+    action submitOrder(book : Books : ID, quantity : Integer @mandatory @assert.range: [1, _]) returns {
         stock : Integer
     };
 

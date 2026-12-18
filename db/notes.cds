@@ -1,7 +1,7 @@
 namespace my.bookshop;
 
-using { cuid } from '@sap/cds/common';
+using { cuid, managed } from '@sap/cds/common';
 
-entity Notes: cuid {
+entity Notes: cuid, managed {
     note: String;
 }

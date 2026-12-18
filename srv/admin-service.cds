@@ -14,7 +14,10 @@ service AdminService @(requires: 'admin') {
       reviews
     }
     actions {
-      action addToOrder(order_ID : UUID, quantity : Integer) returns Orders;
+      action addToOrder(
+        order_ID : UUID @mandatory,
+        quantity : Integer @mandatory @assert.range: [1, _]
+      ) returns Orders;
     }
 
   entity Authors        as projection on my.Authors;
