@@ -19,7 +19,7 @@
 
     <!-- DEPENDENCIES VERSION -->
     <jdk.version>25</jdk.version>
-    <cds.services.version>5.2.0</cds.services.version>
+    <cds.services.version>5.2.1</cds.services.version>
     <spring.boot.version>4.2.1</spring.boot.version>
     <cf-java-logging-support.version>4.3.0</cf-java-logging-support.version>
     <testcontainers.version>1.21.4</testcontainers.version>
@@ -96,7 +96,7 @@
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>flatten-maven-plugin</artifactId>
-        <version>1.10.1</version>
+        <version>1.10.2</version>
         <configuration>
           <updatePomFile>true</updatePomFile>
           <flattenMode>resolveCiFriendliesOnly</flattenMode>
@@ -123,7 +123,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.7.0</version>
+        <version>3.8.0</version>
         <executions>
           <execution>
             <id>Project Structure Checks</id>
